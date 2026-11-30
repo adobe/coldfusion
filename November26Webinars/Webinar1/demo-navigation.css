@@ -1,0 +1,6 @@
+/* Optional shared controls for comparing the two standalone demo apps. */
+.version-switcher { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid #596d61; border-radius: 7px; background: #172721; white-space: nowrap; }
+.version-switcher a, .version-switcher span { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; text-decoration: none; }
+.version-switcher a { color: #dce6df; }
+.version-switcher a:hover { background: #344b40; color: white; }
+.version-switcher .version-current { background: #d9ebc9; color: #1e302c; }

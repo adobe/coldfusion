@@ -1,0 +1,48 @@
+component output="false" {
+    this.name = "TinyTicketDesk_" & hash(getDirectoryFromPath(getCurrentTemplatePath()));
+    this.sessionManagement = true;
+    this.sessionTimeout = createTimeSpan(0, 2, 0, 0);
+    this.scriptProtect = "none"; // Escape output where it is displayed instead.
+    this.serialization.preserveCaseForStructKey = true;
+
+    public boolean function onRequestStart(required string targetPage) {
+        setting showDebugOutput=false;
+        setting requestTimeout=90;
+
+        request.baseUrl = reReplace(getDirectoryFromPath(cgi.script_name), "tickets/(actions/)?$", "");
+        request.edition = "Before AI";
+        request.pageTitle = "Tiny Ticket Desk";
+        request.activePage = "";
+        request.tickets = new components.TicketService(
+            expandPath(request.baseUrl & "../data/tickets.json")
+        );
+
+        // All changes use POST and a session token. Pages remain ordinary GETs.
+        if (findNoCase("/tickets/actions/", cgi.script_name)) {
+            if (cgi.request_method != "POST") {
+                cfheader(statuscode=405);
+                cfheader(name="Allow", value="POST");
+                request.errorMessage = "Please use the form to make this change.";
+                include "includes/error.cfm";
+                return false;
+            }
+            if (!structKeyExists(form, "csrfToken") || !isSimpleValue(form.csrfToken) || !csrfVerifyToken(form.csrfToken)) {
+                cfheader(statuscode=403);
+                request.errorMessage = "Your form has expired. Reload the page and try again.";
+                include "includes/error.cfm";
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void function onError(required any exception, required string eventName) {
+        // Do not expose request data, server paths, or stack traces in the browser.
+        var reference = createUUID();
+        writeLog(file="tiny-ticket-desk", type="error", text="Ticket desk request failed. Reference: " & reference);
+        cfcontent(type="text/html; charset=utf-8", reset=true);
+        cfheader(statuscode=500);
+        request.errorMessage = "We could not complete that request. Please try again. Reference: " & reference;
+        include "includes/error.cfm";
+    }
+}
