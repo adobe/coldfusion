@@ -1,0 +1,20 @@
+{
+  "exports": {
+    "service": "exports",
+    "status": "degraded",
+    "incidentId": "INC-204",
+    "message": "CSV exports are intermittently timing out. Engineering is investigating. No estimated restoration time is available."
+  },
+  "login": {
+    "service": "login",
+    "status": "operational",
+    "incidentId": "",
+    "message": "No active login service incident. Individual sign-in problems may still occur."
+  },
+  "billing": {
+    "service": "billing",
+    "status": "operational",
+    "incidentId": "",
+    "message": "No active billing service incident."
+  }
+}
